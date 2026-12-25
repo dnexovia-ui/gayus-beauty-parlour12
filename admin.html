@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Appointments &ndash; GAYATHRI Bridal &amp; Makeup Studio</title>
+  <link rel="icon" type="image/jpeg" href="assets/images/gayathri-favicon.jpg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" crossorigin="anonymous" />
+  <link rel="stylesheet" href="css/styles.css" />
+  <style>
+    .admin-shell { max-width: 1220px; margin: 0 auto; padding: 3rem 1.25rem 4rem; }
+    .admin-card { background: var(--color-ivory-soft); border: 1px solid var(--color-rose-gold-35); padding: 2rem; box-shadow: 0 12px 30px rgba(86, 58, 53, 0.06); }
+    .admin-heading { font-family: var(--font-serif); color: var(--color-rose-gold); font-size: clamp(1.9rem, 3.2vw, 2.6rem); }
+    .status-pill { display: inline-block; padding: 0.25rem 0.65rem; font-size: 0.66rem; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 2px; border: 1px solid var(--color-rose-gold-35); }
+    .status-Pending { background: rgba(232, 184, 180, 0.28); color: var(--color-brown); }
+    .status-Confirmed { background: rgba(137, 148, 127, 0.25); color: var(--color-brown); border-color: var(--color-sage-green); }
+    .status-Rescheduled { background: rgba(166, 109, 96, 0.16); color: var(--color-brown); }
+    .status-Cancelled { background: rgba(86, 58, 53, 0.12); color: var(--color-brown-60); }
+    .admin-table th { font-size: 0.64rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--color-rose-gold); background: var(--color-ivory); border-bottom: 1px solid var(--color-rose-gold-35); }
+    .admin-table td { font-size: 0.82rem; color: var(--color-brown); vertical-align: middle; }
+    .admin-action-btn { font-size: 0.62rem; letter-spacing: 0.12em; text-transform: uppercase; padding: 0.35rem 0.6rem; border-radius: 1px; }
+  </style>
+</head>
+<body class="ivory-canvas">
+  <div class="paper-texture" aria-hidden="true"></div>
+  <main class="admin-shell position-relative" style="z-index: 2;">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div class="d-flex align-items-center gap-3">
+        <img src="assets/images/gayathri-favicon.jpg" alt="GAYATHRI logo" style="height: 48px; width: auto; mix-blend-mode: multiply;" />
+        <div>
+          <h1 class="admin-heading mb-0">Studio Appointments</h1>
+          <p class="mb-0" style="font-size: 0.78rem; color: var(--color-sage-green); letter-spacing: 0.18em; text-transform: uppercase;">Private Owner Dashboard</p>
+        </div>
+      </div>
+      <a href="index.html" class="btn btn-outline-rose-gold admin-action-btn px-3 py-2">Back to Website</a>
+    </div>
+
+    <!-- Sign-in Card -->
+    <section id="loginView" class="admin-card mx-auto" style="max-width: 440px;">
+      <h2 class="mb-2" style="font-family: var(--font-serif); color: var(--color-rose-gold);">Owner Sign In</h2>
+      <p style="font-size: 0.82rem; color: var(--color-brown-80);">Enter your admin credentials configured in environment variables to view and manage customer bookings.</p>
+      <form id="loginForm" class="d-flex flex-column gap-3 mt-3">
+        <div>
+          <label for="adminUser" class="form-label elegance-label">Username</label>
+          <input id="adminUser" type="text" class="form-control elegance-input" required autocomplete="username" />
+        </div>
+        <div>
+          <label for="adminPass" class="form-label elegance-label">Password</label>
+          <input id="adminPass" type="password" class="form-control elegance-input" required autocomplete="current-password" />
+        </div>
+        <button type="submit" class="btn btn-rose-gold w-100 py-2">Sign In</button>
+        <p id="loginError" class="text-center mb-0" style="font-size: 0.8rem; color: var(--color-rose-gold); display: none;"></p>
+      </form>
+    </section>
+
+    <!-- Bookings Dashboard -->
+    <section id="dashboardView" class="admin-card d-none">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+        <div>
+          <span id="bookingCount" style="font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--color-sage-green);">0 Appointments</span>
+          <span id="waApiBadge" class="ms-2 status-pill status-Pending">Checking WhatsApp API...</span>
+        </div>
+        <div class="d-flex flex-wrap gap-2">
+          <button id="refreshBtn" type="button" class="btn btn-outline-rose-gold admin-action-btn px-3 py-2">Refresh</button>
+          <button id="exportExcelBtn" type="button" class="btn btn-rose-gold admin-action-btn px-3 py-2">Download Excel (.xlsx)</button>
+          <button id="logoutBtn" type="button" class="btn btn-outline-rose-gold admin-action-btn px-3 py-2">Sign Out</button>
+        </div>
+      </div>
+
+      <p id="adminMessage" style="font-size: 0.82rem; color: var(--color-brown-80); display: none;"></p>
+
+      <div class="table-responsive">
+        <table class="table table-hover admin-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Booking ID</th>
+              <th>Customer</th>
+              <th>Phone</th>
+              <th>Service / Package</th>
+              <th>Date</th>
+              <th>Message</th>
+              <th>Created</th>
+              <th>Status</th>
+              <th>WhatsApp Reminder</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="appointmentsBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let authHeader = "";
+
+    function getApiBaseUrl() {
+      if (window.location.protocol === "file:") return "http://localhost:3000";
+      if (window.location.port === "5500" || window.location.port === "5501") return "http://localhost:3000";
+      return "";
+    }
+
+    const API_BASE = getApiBaseUrl();
+
+    const loginView = document.getElementById("loginView");
+    const dashboardView = document.getElementById("dashboardView");
+    const loginError = document.getElementById("loginError");
+    const adminMessage = document.getElementById("adminMessage");
+    const tbody = document.getElementById("appointmentsBody");
+
+    function showNotice(text) {
+      adminMessage.textContent = text;
+      adminMessage.style.display = "block";
+    }
+
+    function escapeHtml(val) {
+      return String(val ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function fetchAppointments() {
+      const res = await fetch(`${API_BASE}/api/admin/appointments`, {
+        headers: { Authorization: authHeader },
+      });
+      if (res.status === 401) {
+        throw new Error("Invalid username or password.");
+      }
+      if (!res.ok) {
+        const err = await res.json().catch(() => ({}));
+        throw new Error(err.error || "Unable to load appointments.");
+      }
+      const data = await res.json();
+      document.getElementById("bookingCount").textContent = `${data.appointments.length} Appointment${data.appointments.length === 1 ? "" : "s"}`;
+      const waBadge = document.getElementById("waApiBadge");
+      waBadge.textContent = data.whatsappConfigured ? "WhatsApp API Ready" : "WhatsApp API Not Configured";
+      waBadge.className = `ms-2 status-pill ${data.whatsappConfigured ? "status-Confirmed" : "status-Pending"}`;
+
+      if (!data.appointments.length) {
+        tbody.innerHTML = '<tr><td colspan="10" class="text-center py-4">No appointment enquiries yet.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = data.appointments
+        .map((a) => `
+          <tr>
+            <td><strong>${escapeHtml(a.booking_id)}</strong></td>
+            <td>${escapeHtml(a.customer_name)}</td>
+            <td>${escapeHtml(a.phone_number)}</td>
+            <td>${escapeHtml(a.required_service)}</td>
+            <td>${escapeHtml(a.preferred_date)}</td>
+            <td style="max-width: 190px;">${escapeHtml(a.additional_message || "—")}</td>
+            <td style="white-space: nowrap;">${escapeHtml(a.created_at)}</td>
+            <td><span class="status-pill status-${escapeHtml(a.booking_status)}">${escapeHtml(a.booking_status)}</span></td>
+            <td style="font-size: 0.76rem;">${escapeHtml(a.whatsapp_reminder_status)}</td>
+            <td style="white-space: nowrap;">
+              <div class="d-flex gap-1">
+                <button class="btn btn-rose-gold admin-action-btn" data-act="Confirmed" data-id="${escapeHtml(a.booking_id)}">Confirm</button>
+                <button class="btn btn-outline-rose-gold admin-action-btn" data-act="Rescheduled" data-id="${escapeHtml(a.booking_id)}" data-date="${escapeHtml(a.preferred_date)}">Reschedule</button>
+                <button class="btn btn-outline-rose-gold admin-action-btn" data-act="Cancelled" data-id="${escapeHtml(a.booking_id)}">Cancel</button>
+              </div>
+            </td>
+          </tr>
+        `)
+        .join("");
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      loginError.style.display = "none";
+      const user = document.getElementById("adminUser").value.trim();
+      const pass = document.getElementById("adminPass").value;
+      authHeader = `Basic ${btoa(`${user}:${pass}`)}`;
+      try {
+        await fetchAppointments();
+        loginView.classList.add("d-none");
+        dashboardView.classList.remove("d-none");
+      } catch (err) {
+        authHeader = "";
+        loginError.textContent = err.message;
+        loginError.style.display = "block";
+      }
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      fetchAppointments().catch((err) => showNotice(err.message));
+    });
+
+    document.getElementById("logoutBtn").addEventListener("click", () => {
+      authHeader = "";
+      dashboardView.classList.add("d-none");
+      loginView.classList.remove("d-none");
+      document.getElementById("adminPass").value = "";
+    });
+
+    document.getElementById("exportExcelBtn").addEventListener("click", async () => {
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/appointments/export`, {
+          headers: { Authorization: authHeader },
+        });
+        if (!res.ok) throw new Error("Export failed.");
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "gayathri-appointments.xlsx";
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(url), 1500);
+        showNotice("Excel file downloaded.");
+      } catch (err) {
+        showNotice(err.message);
+      }
+    });
+
+    tbody.addEventListener("click", async (e) => {
+      const btn = e.target.closest("[data-act]");
+      if (!btn) return;
+      const bookingId = btn.getAttribute("data-id");
+      const bookingStatus = btn.getAttribute("data-act");
+      const payload = { bookingStatus };
+
+      if (bookingStatus === "Rescheduled") {
+        const currentDate = btn.getAttribute("data-date");
+        const nextDate = window.prompt("Enter new appointment date (YYYY-MM-DD):", currentDate);
+        if (!nextDate) return;
+        payload.preferredDate = nextDate.trim();
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/admin/appointments/${encodeURIComponent(bookingId)}`, {
+          method: "PATCH",
+          headers: {
+            Authorization: authHeader,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Update failed.");
+        showNotice(`Updated ${bookingId} to ${bookingStatus}.`);
+        await fetchAppointments();
+      } catch (err) {
+        showNotice(err.message);
+      }
+    });
+  </script>
+</body>
+</html>
